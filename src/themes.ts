@@ -49,3 +49,8 @@ export const PICKER_THEMES = [
   'smotheredMate', 'capturingDefender', 'promotion', 'advancedPawn', 'exposedKing', 'endgame',
   'opening', 'middlegame',
 ]
+
+const PRACTISABLE = new Set(PICKER_THEMES)
+
+/** A theme one can practise. Lichess also tags length, result and advantage ("short", "mate", "crushing"). */
+export const isPractisable = (theme: string) => PRACTISABLE.has(theme)
