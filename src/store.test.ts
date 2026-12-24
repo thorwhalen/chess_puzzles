@@ -41,6 +41,16 @@ describe('store', () => {
     expect(useStore.getState().streak).toBe(0)
   })
 
+  it('judges the new piece a player names', async () => {
+    const api = await import('./api')
+    const promo = { id: 'promo', fen: '8/4P3/8/8/8/k7/8/K7 b - - 0 1', moves: ['a3b3', 'e7e8n'], rating: 900, themes: [] }
+    vi.mocked(api.fetchNext).mockResolvedValueOnce(promo)
+    await loaded()
+    expect(useStore.getState().playerMove('e7', 'e8', 'q')).toBe(false)
+    expect(useStore.getState().mistakes).toBe(1)
+    expect(useStore.getState().playerMove('e7', 'e8', 'n')).toBe(true)
+  })
+
   it('a stale loadNext response cannot overwrite a newer one', async () => {
     const api = await import('./api')
     const slow = { ...puzzle, id: 'slow' }
@@ -72,6 +82,19 @@ describe('history in the store', () => {
     useStore.getState().hint()
     useStore.getState().playerMove('e3', 'e8')
     expect(useStore.getState().history[0]).toMatchObject({ outcome: 'helped', mistakes: 1, hints: 1 })
+  })
+
+  it('a puzzle solved with much help is logged and counted as solved, for no score', async () => {
+    await loaded()
+    useStore.setState({ solvedCount: 0 })
+    for (let i = 0; i < 3; i++) useStore.getState().playerMove('e3', 'e7') // wrong, legal
+    useStore.getState().playerMove('e3', 'e8')
+    const s = useStore.getState()
+    expect(s.message).toBe('Solved!')
+    expect(s.history[0]).toMatchObject({ outcome: 'helped', mistakes: 3 })
+    expect(s.solvedCount).toBe(1)
+    expect(s.streak).toBe(0)
+    expect(s.rating).toBeLessThan(800)
   })
 
   it('a shown solution is a failed attempt and no celebration', async () => {

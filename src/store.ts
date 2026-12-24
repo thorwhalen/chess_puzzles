@@ -49,7 +49,7 @@ interface State {
   solveSeq: number
   // actions
   loadNext: (opts?: { scoreSkip?: boolean }) => Promise<void>
-  playerMove: (from: string, to: string) => boolean
+  playerMove: (from: string, to: string, promotion?: string) => boolean
   select: (sq: string | null) => void
   hint: () => void
   takeBack: () => void
@@ -108,12 +108,13 @@ export const useStore = create<State>()(
           s.ratingDelta = next - s.rating
           s.rating = next
           s.attemptedCount += 1
-          if (sc > 0) s.solvedCount += 1
+          if (outcome.solved) s.solvedCount += 1
           s.streak = sc === 1 ? s.streak + 1 : 0
           s.bestStreak = Math.max(s.bestStreak, s.streak)
           s.history = recordAttempt(s.history, {
             id: s.puzzle.id, rating: s.puzzle.rating, themes: s.puzzle.themes,
-            outcome: outcomeOf(sc), mistakes: s.mistakes, hints: s.hints, at: Date.now(),
+            // much help costs the whole score, but a solved puzzle is still solved
+            outcome: outcome.solved && sc === 0 ? 'helped' : outcomeOf(sc), mistakes: s.mistakes, hints: s.hints, at: Date.now(),
           })
         })
 
@@ -183,10 +184,10 @@ export const useStore = create<State>()(
           }
         },
 
-        playerMove: (from, to) => {
+        playerMove: (from, to, promotion) => {
           const { puzzle, played, status } = get()
           if (!puzzle || status !== 'playing') return false
-          const res = checkMove(puzzle, played, from, to)
+          const res = checkMove(puzzle, played, from, to, promotion)
           if (res.kind === 'illegal') {
             set((s) => {
               s.selected = null

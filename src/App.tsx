@@ -57,7 +57,7 @@ function MoveInput() {
     }
     setError('')
     // The store reports a wrong move itself; a correct one advances the board. Clear either way.
-    s.playerMove(move.from, move.to)
+    s.playerMove(move.from, move.to, move.promotion)
     setText('')
   }
   return (
