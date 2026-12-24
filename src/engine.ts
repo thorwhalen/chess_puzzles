@@ -86,7 +86,7 @@ export function moveFromText(puzzle: Puzzle, played: readonly string[], text: st
   try {
     const move = uci
       ? chess.move({ from: uci[1].toLowerCase() as Square, to: uci[2].toLowerCase() as Square, promotion: uci[3]?.toLowerCase() ?? 'q' })
-      : chess.move(/^([a-h]x)?[a-h][18]$/.test(raw) ? `${raw}=Q` : raw)
+      : chess.move(raw.replace(/^((?:[a-h]x)?[a-h][18])[+#!?]*$/, '$1=Q'))
     const named = move.promotion && /[qrbn][+#!?]*$/i.test(raw)
     return { from: move.from, to: move.to, ...(named && { promotion: move.promotion }) }
   } catch {
