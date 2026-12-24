@@ -75,7 +75,7 @@ export function checkMove(
 /**
  * Read typed move text (SAN such as `Nf3`, `exd5`, `O-O`, `e8=Q`, or UCI such as `e2e4`) as the
  * from/to squares of a legal move in the current position (and the new piece, when a promotion
- * names one: `e7e8` leaves it to `checkMove`), or null. Used by the keyboard entry
+ * names one: `e7e8`, `e8` and `exf8` leave it to `checkMove`), or null. Used by the keyboard entry
  * that stands beside the pointer-only board; judging right or wrong is `checkMove`'s job.
  */
 export function moveFromText(puzzle: Puzzle, played: readonly string[], text: string): { from: Square; to: Square; promotion?: string } | null {
@@ -86,8 +86,8 @@ export function moveFromText(puzzle: Puzzle, played: readonly string[], text: st
   try {
     const move = uci
       ? chess.move({ from: uci[1].toLowerCase() as Square, to: uci[2].toLowerCase() as Square, promotion: uci[3]?.toLowerCase() ?? 'q' })
-      : chess.move(raw)
-    const named = move.promotion && (!uci || uci[3])
+      : chess.move(/^([a-h]x)?[a-h][18]$/.test(raw) ? `${raw}=Q` : raw)
+    const named = move.promotion && /[qrbn][+#!?]*$/i.test(raw)
     return { from: move.from, to: move.to, ...(named && { promotion: move.promotion }) }
   } catch {
     return null

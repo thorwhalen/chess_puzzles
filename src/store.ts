@@ -104,18 +104,17 @@ export const useStore = create<State>()(
           if (s.scored || !s.puzzle) return
           s.scored = true
           const sc = scoreOf({ ...outcome, mistakes: s.mistakes, hints: s.hints, revealed: s.revealed })
-          const solved = outcome.solved && !s.revealed
           const next = updateRating(s.rating, s.puzzle.rating, sc)
           s.ratingDelta = next - s.rating
           s.rating = next
           s.attemptedCount += 1
-          if (solved) s.solvedCount += 1
+          if (outcome.solved) s.solvedCount += 1
           s.streak = sc === 1 ? s.streak + 1 : 0
           s.bestStreak = Math.max(s.bestStreak, s.streak)
           s.history = recordAttempt(s.history, {
             id: s.puzzle.id, rating: s.puzzle.rating, themes: s.puzzle.themes,
             // much help costs the whole score, but a solved puzzle is still solved
-            outcome: solved && sc === 0 ? 'helped' : outcomeOf(sc), mistakes: s.mistakes, hints: s.hints, at: Date.now(),
+            outcome: outcome.solved && sc === 0 ? 'helped' : outcomeOf(sc), mistakes: s.mistakes, hints: s.hints, at: Date.now(),
           })
         })
 

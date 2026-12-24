@@ -52,6 +52,10 @@ describe('engine', () => {
     expect(moveFromText(promo, played, 'e7e8')).toEqual(squares)
     expect(moveFromText(promo, played, 'e7e8r')).toEqual({ ...squares, promotion: 'r' })
     expect(moveFromText(promo, played, 'e8=N')).toEqual({ ...squares, promotion: 'n' })
+    expect(moveFromText(promo, played, 'e8')).toEqual(squares)
+    const taking = { ...promo, fen: '5r2/4P3/8/8/8/k7/8/K7 b - - 0 1', moves: ['a3b3', 'e7f8q'] }
+    for (const text of ['exf8', 'e7xf8', 'e7f8']) expect(moveFromText(taking, played, text)).toEqual({ from: 'e7', to: 'f8' })
+    expect(moveFromText(taking, played, 'exf8=N')).toEqual({ from: 'e7', to: 'f8', promotion: 'n' })
     // no piece named: the book's; a named piece is the one that is judged
     expect(checkMove(promo, played, 'e7', 'e8')).toMatchObject({ kind: 'correct', uci: 'e7e8n' })
     expect(checkMove(promo, played, 'e7', 'e8', 'n')).toMatchObject({ kind: 'correct', uci: 'e7e8n' })

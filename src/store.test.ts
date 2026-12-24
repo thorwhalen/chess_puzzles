@@ -41,6 +41,16 @@ describe('store', () => {
     expect(useStore.getState().streak).toBe(0)
   })
 
+  it('judges the new piece a player names', async () => {
+    const api = await import('./api')
+    const promo = { id: 'promo', fen: '8/4P3/8/8/8/k7/8/K7 b - - 0 1', moves: ['a3b3', 'e7e8n'], rating: 900, themes: [] }
+    vi.mocked(api.fetchNext).mockResolvedValueOnce(promo)
+    await loaded()
+    expect(useStore.getState().playerMove('e7', 'e8', 'q')).toBe(false)
+    expect(useStore.getState().mistakes).toBe(1)
+    expect(useStore.getState().playerMove('e7', 'e8', 'n')).toBe(true)
+  })
+
   it('a stale loadNext response cannot overwrite a newer one', async () => {
     const api = await import('./api')
     const slow = { ...puzzle, id: 'slow' }
