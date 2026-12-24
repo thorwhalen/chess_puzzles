@@ -4,6 +4,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { Attempt } from './history'
+import { isPractisable, PICKER_THEMES } from './themes'
 
 const puzzle = { id: 'new', fen: '2r3k1/1p3ppp/3p3q/3P1b2/5N2/Pp2Q1P1/1PR4P/K6R b - - 0 27', moves: ['c8c2', 'e3e8'], rating: 800, themes: ['pin', 'short'] }
 vi.mock('./api', () => ({ fetchNext: vi.fn(async () => puzzle), fetchPuzzle: vi.fn(async () => puzzle), fetchMeta: vi.fn() }))
@@ -37,4 +38,9 @@ it('lists only such themes under "By theme" in the log', () => {
   const byTheme = html.slice(html.indexOf('By theme</h2>'), html.indexOf('Recent</h2>'))
   expect(byTheme).toContain('>Pin<')
   expect(byTheme).not.toMatch(/>(Short|Checkmate)</)
+})
+
+it('counts every named theme, also those the picker leaves out, and no other tag', () => {
+  expect([...PICKER_THEMES, 'zugzwang', 'defensiveMove'].filter((t) => !isPractisable(t))).toEqual([])
+  expect(['short', 'veryLong', 'mate', 'crushing', 'toString'].filter(isPractisable)).toEqual([])
 })

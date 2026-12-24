@@ -50,7 +50,8 @@ export const PICKER_THEMES = [
   'opening', 'middlegame',
 ]
 
-const PRACTISABLE = new Set(PICKER_THEMES)
+/** Lichess tags a puzzle's length, result and advantage in the same list as its themes. */
+const NOT_THEMES = new Set(['mate', 'short', 'oneMove', 'crushing', 'advantage', 'equality'])
 
-/** A theme one can practise. Lichess also tags length, result and advantage ("short", "mate", "crushing"). */
-export const isPractisable = (theme: string) => PRACTISABLE.has(theme)
+/** A theme one can practise: one with a name here, whether the picker offers it or not. */
+export const isPractisable = (theme: string) => Object.hasOwn(THEME_LABELS, theme) && !NOT_THEMES.has(theme)
