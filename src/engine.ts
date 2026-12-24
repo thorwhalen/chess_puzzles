@@ -42,23 +42,25 @@ export function sanList(puzzle: Puzzle, played: readonly string[]): string[] {
 /**
  * Judge a user move. `played` has the setup move already. A move is right if it is the
  * book move, or if it gives checkmate (Lichess accepts any mate for a mating puzzle).
- * A pawn reaching the last rank promotes to the book piece when the squares match, else a queen.
+ * A pawn reaching the last rank promotes to `promotion` when the player named a piece, else to
+ * the book piece when the squares match, else to a queen.
  */
 export function checkMove(
   puzzle: Puzzle,
   played: readonly string[],
   from: string,
   to: string,
+  promotion?: string,
 ): MoveCheck {
   const expected = puzzle.moves[played.length]
   const chess = replay(puzzle, played)
   const piece = chess.get(from as Square)
   const isPromotion = piece?.type === 'p' && (to[1] === '8' || to[1] === '1')
   const bookPromo = expected && expected.slice(0, 4) === from + to ? expected[4] : undefined
-  const promotion = isPromotion ? (bookPromo ?? 'q') : undefined
+  const piecePromoted = isPromotion ? (promotion ?? bookPromo ?? 'q') : undefined
   let made
   try {
-    made = chess.move({ from: from as Square, to: to as Square, promotion })
+    made = chess.move({ from: from as Square, to: to as Square, promotion: piecePromoted })
   } catch {
     return { kind: 'illegal' }
   }
@@ -72,19 +74,21 @@ export function checkMove(
 
 /**
  * Read typed move text (SAN such as `Nf3`, `exd5`, `O-O`, `e8=Q`, or UCI such as `e2e4`) as the
- * from/to squares of a legal move in the current position, or null. Used by the keyboard entry
+ * from/to squares of a legal move in the current position (and the new piece, when a promotion
+ * names one: `e7e8` leaves it to `checkMove`), or null. Used by the keyboard entry
  * that stands beside the pointer-only board; judging right or wrong is `checkMove`'s job.
  */
-export function moveFromText(puzzle: Puzzle, played: readonly string[], text: string): { from: Square; to: Square } | null {
+export function moveFromText(puzzle: Puzzle, played: readonly string[], text: string): { from: Square; to: Square; promotion?: string } | null {
   const raw = text.trim()
   if (!raw) return null
   const chess = replay(puzzle, played)
   const uci = /^([a-h][1-8])-?([a-h][1-8])([qrbn])?$/i.exec(raw)
   try {
     const move = uci
-      ? chess.move({ from: uci[1].toLowerCase() as Square, to: uci[2].toLowerCase() as Square, promotion: uci[3]?.toLowerCase() })
+      ? chess.move({ from: uci[1].toLowerCase() as Square, to: uci[2].toLowerCase() as Square, promotion: uci[3]?.toLowerCase() ?? 'q' })
       : chess.move(raw)
-    return { from: move.from, to: move.to }
+    const named = move.promotion && (!uci || uci[3])
+    return { from: move.from, to: move.to, ...(named && { promotion: move.promotion }) }
   } catch {
     return null
   }

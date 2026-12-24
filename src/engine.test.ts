@@ -44,4 +44,17 @@ describe('engine', () => {
     expect(moveFromText(p, played, '')).toBeNull()
     expect(moveFromText(p, played, 'banana')).toBeNull()
   })
+  it('reads a typed promotion, with or without the new piece', () => {
+    // After the setup move White promotes on e8; the book asks for a knight.
+    const promo: Puzzle = { id: 'promo', fen: '8/4P3/8/8/8/k7/8/K7 b - - 0 1', moves: ['a3b3', 'e7e8n'], rating: 900, themes: ['promotion'] }
+    const played = ['a3b3']
+    const squares = { from: 'e7', to: 'e8' }
+    expect(moveFromText(promo, played, 'e7e8')).toEqual(squares)
+    expect(moveFromText(promo, played, 'e7e8r')).toEqual({ ...squares, promotion: 'r' })
+    expect(moveFromText(promo, played, 'e8=N')).toEqual({ ...squares, promotion: 'n' })
+    // no piece named: the book's; a named piece is the one that is judged
+    expect(checkMove(promo, played, 'e7', 'e8')).toMatchObject({ kind: 'correct', uci: 'e7e8n' })
+    expect(checkMove(promo, played, 'e7', 'e8', 'n')).toMatchObject({ kind: 'correct', uci: 'e7e8n' })
+    expect(checkMove(promo, played, 'e7', 'e8', 'q')).toEqual({ kind: 'wrong' })
+  })
 })

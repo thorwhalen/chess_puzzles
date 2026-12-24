@@ -74,6 +74,19 @@ describe('history in the store', () => {
     expect(useStore.getState().history[0]).toMatchObject({ outcome: 'helped', mistakes: 1, hints: 1 })
   })
 
+  it('a puzzle solved with much help is logged and counted as solved, for no score', async () => {
+    await loaded()
+    useStore.setState({ solvedCount: 0 })
+    for (let i = 0; i < 3; i++) useStore.getState().playerMove('e3', 'e7') // wrong, legal
+    useStore.getState().playerMove('e3', 'e8')
+    const s = useStore.getState()
+    expect(s.message).toBe('Solved!')
+    expect(s.history[0]).toMatchObject({ outcome: 'helped', mistakes: 3 })
+    expect(s.solvedCount).toBe(1)
+    expect(s.streak).toBe(0)
+    expect(s.rating).toBeLessThan(800)
+  })
+
   it('a shown solution is a failed attempt and no celebration', async () => {
     await loaded()
     useStore.getState().reveal()
