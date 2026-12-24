@@ -49,3 +49,9 @@ export const PICKER_THEMES = [
   'smotheredMate', 'capturingDefender', 'promotion', 'advancedPawn', 'exposedKing', 'endgame',
   'opening', 'middlegame',
 ]
+
+/** Lichess tags a puzzle's length, result and advantage in the same list as its themes. */
+const NOT_THEMES = new Set(['mate', 'short', 'oneMove', 'crushing', 'advantage', 'equality'])
+
+/** A theme one can practise: one with a name here, whether the picker offers it or not. */
+export const isPractisable = (theme: string) => Object.hasOwn(THEME_LABELS, theme) && !NOT_THEMES.has(theme)

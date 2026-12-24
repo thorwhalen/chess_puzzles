@@ -9,6 +9,7 @@ import { checkMove, replay, solverColor, type Puzzle } from './engine'
 import { chooseNext, excludeIds, HISTORY_KEEP, noteFor, outcomeOf, recordAttempt, type Attempt, type Choice } from './history'
 import { storage } from './persist'
 import { ADAPTIVE, RATING_MAX, RATING_MIN, scoreOf, START_RATING, updateRating, windowFor } from './rating'
+import { isPractisable } from './themes'
 
 const OPPONENT_DELAY_MS = 450
 const REVEAL_STEP_MS = 800
@@ -159,7 +160,7 @@ export const useStore = create<State>()(
           const w = windowFor(band, rating)
           const exclude = excludeIds(history, recent)
           // With a theme chosen the player has decided; otherwise the history may steer.
-          const pick: Choice = theme ? { kind: 'fresh' } : chooseNext(history, w)
+          const pick: Choice = theme ? { kind: 'fresh' } : chooseNext(history, { ...w, allowedTheme: isPractisable })
           try {
             let puzzle: Puzzle | null = null
             if (pick.kind === 'review') puzzle = await fetchPuzzle(pick.id).catch(() => null)

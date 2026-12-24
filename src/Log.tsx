@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { effortText, summarize, themeStats, type Attempt } from './history'
 import { leaveTo, navigate } from './route'
 import { useStore } from './store'
-import { themeLabel } from './themes'
+import { isPractisable, themeLabel } from './themes'
 
 const ICON = { clean: '✓', helped: '½', failed: '✗' } as const
 const WORDS = { clean: 'Solved right away', helped: 'Solved with help', failed: 'Not solved' } as const
@@ -47,7 +47,7 @@ export function Log() {
   const shown = history.filter((a) => (outcome === 'all' || a.outcome === outcome) && (!theme || a.themes.includes(theme)))
   const sum = summarize(history)
   const themes = themeStats(history)
-    .filter((t) => t.attempts >= 2)
+    .filter((t) => t.attempts >= 2 && isPractisable(t.theme))
     .sort((a, b) => a.clean / a.attempts - b.clean / b.attempts)
     .slice(0, THEMES_SHOWN)
   const pct = (n: number) => (sum.total ? Math.round((100 * n) / sum.total) : 0)
