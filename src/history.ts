@@ -12,7 +12,12 @@ export interface Attempt {
   mistakes: number
   hints: number
   at: number
+  /** How the puzzle was drawn (`RENDERING`). Absent: not recorded, as before 31 December 2026. */
+  rendering?: string
 }
+
+/** Pieces moved on a board: a name of our own, since the names shared by the learning games have none for it. */
+export const RENDERING = 'chess_puzzles:board'
 
 export const HISTORY_KEEP = 400
 export const EXCLUDE_MAX = 300 // the server's cap on skipped ids

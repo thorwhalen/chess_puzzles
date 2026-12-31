@@ -6,7 +6,7 @@ import { persist } from 'zustand/middleware'
 import { immer } from 'zustand/middleware/immer'
 import { fetchNext, fetchPuzzle } from './api'
 import { checkMove, replay, solverColor, type Puzzle } from './engine'
-import { chooseNext, excludeIds, HISTORY_KEEP, noteFor, outcomeOf, recordAttempt, type Attempt, type Choice } from './history'
+import { chooseNext, excludeIds, HISTORY_KEEP, noteFor, outcomeOf, recordAttempt, RENDERING, type Attempt, type Choice } from './history'
 import { storage } from './persist'
 import { ADAPTIVE, RATING_MAX, RATING_MIN, scoreOf, START_RATING, updateRating, windowFor } from './rating'
 import { isPractisable } from './themes'
@@ -114,7 +114,7 @@ export const useStore = create<State>()(
           s.history = recordAttempt(s.history, {
             id: s.puzzle.id, rating: s.puzzle.rating, themes: s.puzzle.themes,
             // much help costs the whole score, but a solved puzzle is still solved
-            outcome: outcome.solved && sc === 0 ? 'helped' : outcomeOf(sc), mistakes: s.mistakes, hints: s.hints, at: Date.now(),
+            outcome: outcome.solved && sc === 0 ? 'helped' : outcomeOf(sc), mistakes: s.mistakes, hints: s.hints, at: Date.now(), rendering: RENDERING,
           })
         })
 
@@ -217,7 +217,7 @@ export const useStore = create<State>()(
             set((s) => {
               if (fresh) s.solveSeq += 1 // a re-solve after a retry earns no second celebration
               else if (s.puzzle && s.history.find((a) => a.id === s.puzzle!.id)?.outcome !== 'clean')
-                s.history = recordAttempt(s.history, { id: s.puzzle.id, rating: s.puzzle.rating, themes: s.puzzle.themes, outcome: 'helped', mistakes: s.mistakes, hints: s.hints, at: Date.now() })
+                s.history = recordAttempt(s.history, { id: s.puzzle.id, rating: s.puzzle.rating, themes: s.puzzle.themes, outcome: 'helped', mistakes: s.mistakes, hints: s.hints, at: Date.now(), rendering: RENDERING })
               s.status = 'solved'
               s.message = 'Solved!'
             })

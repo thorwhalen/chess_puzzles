@@ -72,7 +72,7 @@ describe('history in the store', () => {
     useStore.getState().playerMove('e3', 'e8')
     const s = useStore.getState()
     expect(s.history).toHaveLength(1)
-    expect(s.history[0]).toMatchObject({ id: 'aBRlI', outcome: 'clean', mistakes: 0, hints: 0 })
+    expect(s.history[0]).toMatchObject({ id: 'aBRlI', outcome: 'clean', mistakes: 0, hints: 0, rendering: 'chess_puzzles:board' })
     expect(s.solveSeq).toBe(1)
   })
 
